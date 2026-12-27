@@ -18,4 +18,4 @@ tweepy==4.16.0
 humanize==4.16.0
 psycopg2==2.9.12
 python-dotenv==1.2.4
-pytz==2026.4
+pytz==2026.6
