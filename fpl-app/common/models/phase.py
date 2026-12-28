@@ -13,7 +13,7 @@ from utils.model_utils import BaseModel
 class Phase(BaseModel):
     """ Class to store Phase details """
 
-    name = models.CharField(max_length=10, blank=True)
+    name = models.CharField(max_length=32, blank=True)
     start_event = models.IntegerField(null=True)
     stop_event = models.IntegerField(null=True)
     highest_score =  models.IntegerField(null=True, blank=True)

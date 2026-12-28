@@ -13,7 +13,7 @@ class Team(BaseModel):
     id = models.IntegerField(primary_key=True)
     strength_defence_away = models.IntegerField(null=True)
     code = models.IntegerField(null=True)
-    strength = models.IntegerField(null=True)
+    strength = models.IntegerField(null=True, blank=True)
     unavailable = models.BooleanField(default=False, null=True)
     strength_overall_away = models.IntegerField(null=True)
     draw = models.IntegerField(null=True)
@@ -31,6 +31,7 @@ class Team(BaseModel):
     short_name = models.CharField(max_length=3)
     position = models.IntegerField(null=True)
     win = models.IntegerField(null=True)
+    link_url = models.CharField(max_length=256, null=True, blank=True)
     next_games = models.QuerySet()
     last_updated = models.DateTimeField(auto_now=True)
 

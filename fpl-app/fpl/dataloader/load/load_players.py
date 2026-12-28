@@ -10,11 +10,13 @@ from django.db import IntegrityError
 from requests import ConnectTimeout, HTTPError, request
 
 from common.models.event import Event
+from common.utils import get_current_gameweek, get_next_gameweek
 from fpl.exceptions.fpl_data_exceptions import FplPlayerDataError, \
     PlayerHistoryError
 from fpl.properties.properties import check_player_history_required, \
     get_properties
-from players.models import ElementType, Player, PlayerHistory, PlayerStatus
+from players.models import ElementType, Player, PlayerHistory, \
+    PlayerPriceChangeProjection, PlayerStatus
 from players.models.player_scout_risk import PlayerScoutRisk
 from teams.models import Team
 from utils.custom_requests import CustomSession
@@ -123,6 +125,7 @@ def save_multi_players(team, players, result_queue):
             player.history_last_updated = timezone.now()
 
             scout_risks = player._extra_fields["scout_risks"]
+            price_change_projections = player._extra_fields["price_change_projections"]
 
             player.save()
 
@@ -130,7 +133,7 @@ def save_multi_players(team, players, result_queue):
             PlayerScoutRisk.objects.filter(player=player).delete()
             for scout_risk in scout_risks:
                 try:
-                    gameweek = Event.objects.get(id=scout_risk["gameweek"])
+                    gameweek = Event.objects.get(id=scout_risk["gameweek"] if scout_risk["gameweek"] is not None else get_current_gameweek().id)
                 except Event.DoesNotExist:
                     logger.info(f"Event {scout_risk.gameweek} not found for scout risk on {player.web_name}")
                     continue
@@ -143,6 +146,15 @@ def save_multi_players(team, players, result_queue):
                     url=scout_risk["url"]
                 )
 
+            # Are there price change projections?
+            PlayerPriceChangeProjection.objects.filter(player=player).delete()
+            for price_change_projection in price_change_projections:
+                PlayerPriceChangeProjection.objects.create(
+                    player=player,
+                    offset=price_change_projection["offset"],
+                    projected_percent=price_change_projection["projected_percent"],
+                    likelihood=price_change_projection["likelihood"]
+                )
 
             for history in histories:
 

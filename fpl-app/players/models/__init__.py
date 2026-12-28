@@ -12,3 +12,4 @@ from .player_scout_risk import PlayerScoutRisk
 from .player_history import PlayerHistory
 from .player_prediction import PlayerPrediction
 from .player_status import PlayerStatus
+from .player_price_change_projections import PlayerPriceChangeProjection

@@ -163,6 +163,12 @@ class Player(BaseModel):
     tackles = models.IntegerField(null=True)
     defensive_contribution = models.IntegerField(null=True)
     defensive_contribution_per_90 = models.IntegerField(null=True)
+    price_change_calibrating = models.BooleanField(default=False, null=True)
+    price_change_percent = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    scout_news_link = models.CharField(max_length=256, null=True, blank=True)
+    price_change_hourly_rate = models.IntegerField(null=True)
+    known_name = models.CharField(max_length=64, blank=True)
+    price_change_locked_until = models.DateTimeField(null=True, blank=True)
 
     last_updated = models.DateTimeField(auto_now=True)
     history_last_updated = models.DateTimeField(null=True, blank=True)
