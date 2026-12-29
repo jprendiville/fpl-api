@@ -23,6 +23,11 @@ class TeamFdrSerializer(serializers.ModelSerializer):
         next_gw = get_current_gameweek()
         return get_next_n_games_fdr(team, next_gw, properties.number_of_gameweeks)
 
+class LeagueTableQuerySerializer(serializers.Serializer):
+    gameweek = serializers.IntegerField(min_value=1, max_value=38, required=False)
+    event_date = serializers.DateField(required=False)
+
+
 class LeagueTableSerializer(serializers.Serializer):
     rank = serializers.IntegerField()
     id = serializers.IntegerField()

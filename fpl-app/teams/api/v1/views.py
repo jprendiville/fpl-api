@@ -2,10 +2,9 @@ from rest_framework import viewsets, filters as drf_filters
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.response import Response
 
-from common.utils import get_current_gameweek
 from teams.models import Team
 from utils.sql_utils import get_league_table_by_gameweek
-from .serializers import LeagueTableSerializer, TeamFdrSerializer, \
+from .serializers import LeagueTableQuerySerializer, LeagueTableSerializer, TeamFdrSerializer, \
     TeamSerializer
 
 class TeamViewSet(viewsets.ReadOnlyModelViewSet):
@@ -39,15 +38,11 @@ class LeagueTableViewSet(viewsets.ViewSet):
     """
 
     def list(self, request, *args, **kwargs):
-        gameweek = request.query_params.get("gameweek")
-        event_date = request.query_params.get("event_date")
-
-        if gameweek:
-            league_table = get_league_table_by_gameweek(int(gameweek), None)
-        elif event_date:
-            league_table = get_league_table_by_gameweek(None, event_date)
-        else:
-            league_table = get_league_table_by_gameweek(get_current_gameweek().id, None)
+        query = LeagueTableQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        league_table = get_league_table_by_gameweek(
+            query.validated_data.get("gameweek"), query.validated_data.get("event_date")
+        )
 
         serializer = LeagueTableSerializer(league_table, many=True)
         return Response(serializer.data)
