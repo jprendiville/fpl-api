@@ -1,6 +1,5 @@
 import logging
 
-from django.db.models import Max
 from rest_framework import filters as drf_filters
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.viewsets import ReadOnlyModelViewSet
@@ -10,8 +9,7 @@ from players.models import ElementType, Player, PlayerHistory, PlayerPrediction
 from .serializers import ElementTypeSerializer, PlayerDefenceSerializer, \
     PlayerHistorySerializer, PlayerListSerializer, \
     PlayerPredictionHistorySerializer, PlayerPredictionSerializer
-from .filters import PlayerFilter
-from ...filters import PredictionsFilter
+from .filters import PlayerFilter, PredictionFilter
 
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
@@ -80,7 +78,7 @@ class PredictionsViewSet(ReadOnlyModelViewSet):
 
     # Filtering / searching / ordering
     filter_backends = [DjangoFilterBackend, drf_filters.SearchFilter, drf_filters.OrderingFilter]
-    filterset_class = PredictionsFilter
+    filterset_class = PredictionFilter
 
     search_fields = [
         "player__web_name",
@@ -102,16 +100,9 @@ class PredictionsViewSet(ReadOnlyModelViewSet):
         Equivalent to the queryset in your PlayerViewSet,
         but for PlayerPrediction instead of Player.
         """
-        latest_gw = (
-            PlayerPrediction.objects
-            .aggregate(Max("gameweek_id"))
-            .get("gameweek_id__max")
-        )
-
         return (
-            PlayerPrediction.objects
+            PlayerPrediction.latest_gameweek()
             .select_related("player", "player__player_team", "player__player_type")
-            .filter(gameweek_id=latest_gw)
             .order_by("-prediction")
         )
 
@@ -124,7 +115,7 @@ class PlayerPredictionHistoryViewSet(ReadOnlyModelViewSet):
 
     def get_queryset(self):
         qs = (
-            PlayerPrediction.objects
+            PlayerPrediction.latest_season()
             .select_related("opponent", "player")
             .order_by("-gameweek")
         )
@@ -188,4 +179,3 @@ class ElementTypeViewSet(ReadOnlyModelViewSet):
     )
     serializer_class = ElementTypeSerializer
     filter_backends = []
-    pagination_class = None

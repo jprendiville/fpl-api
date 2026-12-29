@@ -3,7 +3,7 @@ import logging
 
 from bootstrap_modal_forms.generic import BSModalReadView
 from django.core.paginator import Paginator
-from django.db.models import F, Func, Max
+from django.db.models import F, Func
 from django.shortcuts import render
 
 from common.utils import get_current_gameweek, get_last_gameweek, \
@@ -133,9 +133,7 @@ def predictions(request):
     # Load the predictions
     filtered_players = PredictionsFilter(
         request.GET,
-        queryset=PlayerPrediction.objects.filter
-            (gameweek_id=PlayerPrediction.objects.aggregate(Max('gameweek_id')).
-             get('gameweek_id__max')).order_by('-prediction')
+        queryset=PlayerPrediction.latest_gameweek().order_by('-prediction')
     )
     context['filtered_players'] = filtered_players
 
@@ -163,11 +161,11 @@ def prediction_evaluator(request):
     # predicted points
     total_count = PredictionEvaluatorFilter(
         request.GET,
-        queryset=PlayerPrediction.objects.filter(finished=True)
+        queryset=PlayerPrediction.latest_season().filter(finished=True)
     ).qs.count()
     accuracy = PredictionEvaluatorFilter(
         request.GET,
-        queryset=PlayerPrediction.objects.filter(total_points__gte=
+        queryset=PlayerPrediction.latest_season().filter(total_points__gte=
                             Func(F('prediction'), function='FLOOR'),
                                                  finished=True)
     ).qs.count()
@@ -181,7 +179,7 @@ def prediction_evaluator(request):
     # Load the predictions
     filtered_players = PredictionEvaluatorFilter(
         request.GET,
-        queryset=PlayerPrediction.objects.filter(finished=True).order_by('-prediction')
+        queryset=PlayerPrediction.latest_season().filter(finished=True).order_by('-prediction')
     )
     context['filtered_players'] = filtered_players
 

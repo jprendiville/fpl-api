@@ -23,22 +23,15 @@ class PlayerFilter(django_filters.FilterSet):
         ]
 
 class PredictionFilter(django_filters.FilterSet):
-    # Exact matches
-    player_team = django_filters.NumberFilter(field_name="player_team__id")
-    player_type = django_filters.NumberFilter(field_name="player_type__id")
-    status      = django_filters.CharFilter(field_name="status", lookup_expr="iexact")
-    max_cost    = django_filters.NumberFilter(field_name="now_cost", lookup_expr="lte")
+    player_team = django_filters.NumberFilter(field_name="player__player_team_id")
+    player_type = django_filters.NumberFilter(field_name="player__player_type_id")
+    status = django_filters.CharFilter(field_name="player__status", lookup_expr="iexact")
+    max_cost = django_filters.NumberFilter(field_name="player__now_cost", lookup_expr="lte")
 
     class Meta:
         model = PlayerPrediction
-        # These are simple exact-match fields that DRF/django-filters will expose automatically
-        fields = [
-            "player_team",     # /api/v1/players/?player_team=8
-            "player_type",     # /api/v1/players/?player_type=3
-            "status",          # /api/v1/players/?status=a
-            "max_cost",        # /api/v1/players/?max_cost=9.3
-            # You can still pass min_/max_ params above even though they're not listed here
-        ]
+        fields = ["player_team", "player_type", "status", "max_cost",
+                  "player__player_type", "player__player_team"]
 
 class OrderingFilterCompat(OrderingFilter):
     def get_schema_operation_parameters(self, view):

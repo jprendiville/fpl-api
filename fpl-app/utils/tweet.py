@@ -163,7 +163,7 @@ def create_tweet(client, text, media_ids, in_reply_to_media_id):
 
 def previous_prediction(project_root, properties, api, client):
     event = get_last_gameweek()
-    predictions = (PlayerPrediction.objects.filter
+    predictions = (PlayerPrediction.latest_season().filter
                    (gameweek_id=event.id, player__chance_of_playing_next_round__gt=0).
                    order_by('-prediction'))[:10]
     in_reply_to_media_id = (Tweet.objects.filter(gameweek=event.id).
@@ -187,7 +187,7 @@ def previous_prediction(project_root, properties, api, client):
 
 def new_prediction(project_root, properties, api, client):
     event = get_next_gameweek()
-    predictions = (PlayerPrediction.objects.filter
+    predictions = (PlayerPrediction.latest_season().filter
                    (gameweek_id=event.id, player__chance_of_playing_next_round__gt=0).
                    order_by('-prediction'))[:10]
 

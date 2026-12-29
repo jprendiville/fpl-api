@@ -4,7 +4,7 @@ from rest_framework.routers import DefaultRouter
 from common.api.v1.views import EventViewSet
 from manager.api.v1.views import ClassicLeagueReloadView, \
     LeagueProgressionView, ManagersViewSet
-from players.api.v1.views import DefenceViewSet, \
+from players.api.v1.views import DefenceViewSet, ElementTypeViewSet, \
     PlayerHistoryViewSet, PlayerPredictionHistoryViewSet, PlayerViewSet, \
     PredictionsViewSet, \
     TransfersInViewSet, \
@@ -19,7 +19,7 @@ router.register("transfers-in", TransfersInViewSet, basename="transfers-in")
 router.register("transfers-out", TransfersOutViewSet, basename="transfers-out")
 router.register("predictions", PredictionsViewSet, basename="predictions")
 router.register(r"teams", TeamViewSet, basename="teams")
-router.register(r"element-types", TeamViewSet, basename="element-types")
+router.register(r"element-types", ElementTypeViewSet, basename="element-types")
 router.register(r"events", EventViewSet, basename="event")
 router.register(r"fdr", FdrViewSet, basename="fdr")
 router.register(r"league-table", LeagueTableViewSet, basename="league-table")

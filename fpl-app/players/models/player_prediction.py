@@ -79,12 +79,23 @@ class PlayerPrediction(BaseModel):
         exclude.extend(['gameweek', 'opponent', 'player'])
         super().full_clean(exclude=exclude, validate_unique=validate_unique)
 
+    @classmethod
+    def latest_season(cls):
+        season = cls.objects.order_by('-season_id').values('season_id')[:1]
+        return cls.objects.filter(season_id=season)
+
+    @classmethod
+    def latest_gameweek(cls):
+        predictions = cls.latest_season()
+        week = predictions.order_by('-gameweek_id').values('gameweek_id')[:1]
+        return predictions.filter(gameweek_id=week)
+
     class Meta:
         """ Meta class for uniqueness """
 
         constraints = [
             models.UniqueConstraint(
-                fields=['element', 'gameweek'],
+                fields=['season', 'element', 'gameweek'],
                 name='unique_player_prediction'
             )
         ]

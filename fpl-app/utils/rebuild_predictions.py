@@ -17,13 +17,11 @@ properties = get_properties()
 
 
 def rebuild_predictions(force_refresh=False, recalculate_all=False):
-    # For each gameweek > 1, get predictions
     if force_refresh or check_update_required(properties.reload_full_cache_time, DataTypeIdentifier.PREDICTION):
 
         logger.info("Starting rebuild at %s", datetime.datetime.now())
         if recalculate_all:
-            gameweeks = Event.objects.filter(Q(id__gt=1) & Q(id__lte=Subquery
-                        (Event.objects.filter(Q(is_next=True) | Q(is_current=True)).values('id')[:1]))).order_by('id')
+            gameweeks = Event.objects.filter(Q(finished=True) | Q(is_current=True)).order_by('id')
         else:
             gameweeks = Event.objects.filter(id=Subquery(Event.objects.filter(Q(is_next=True) | Q(is_current=True)).values('id')[:1]))
         for gameweek in gameweeks:
