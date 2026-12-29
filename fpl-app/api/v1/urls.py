@@ -11,6 +11,7 @@ from players.api.v1.views import DefenceViewSet, ElementTypeViewSet, \
     TransfersInViewSet, \
     TransfersOutViewSet
 from settings.api.v1.views import PlayerStatusSettingsView
+from settings.api.v1.admin_actions import AdminActionsView
 from teams.api.v1.views import FdrViewSet, LeagueTableViewSet, TeamViewSet
 
 router = DefaultRouter()
@@ -37,4 +38,5 @@ urlpatterns = [
     path("live/<int:league_id>/", LeagueStandingsView.as_view(live=True), name="live"),
     path("league-progression/<int:league_id>/", LeagueProgressionView.as_view(), name="league-progression"),
     path("settings/player-status/", PlayerStatusSettingsView.as_view(), name="player-status"),
+    path("settings/admin-actions/", AdminActionsView.as_view(), name="admin-actions"),
 ]

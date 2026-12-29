@@ -6,12 +6,9 @@ from django.core.paginator import Paginator
 from django.db.models import F, Func
 from django.shortcuts import render
 
-from common.utils import get_current_gameweek, get_last_gameweek, \
-    get_next_gameweek, \
-    get_next_n_games_fdr
+from common.utils import get_current_gameweek
 from fpl.properties.properties import get_properties
-from players.filters import PickerFilter, PlayerFilter, \
-    PredictionEvaluatorFilter, PredictionsFilter
+from players.filters import PlayerFilter, PredictionEvaluatorFilter
 from players.models import Event, Player, PlayerPrediction
 
 logging.basicConfig(level=logging.DEBUG)
@@ -29,20 +26,6 @@ class PlayerHistoryView(BSModalReadView):
 
     def get_queryset(self):
         """ Return the player """
-        return super().get_queryset().filter(id=self.kwargs['pk'])
-
-
-class PlayerPredictionHistoryView(BSModalReadView):
-    """ Class for Player Prediction History View Modal """
-
-    model = PlayerPrediction
-    pk_url_kwarg = 'pk'
-    template_name = 'player-prediction-history.html'
-
-    def get_queryset(self):
-        """
-        Return the player prediction evaluator based on the 'element' field.
-        """
         return super().get_queryset().filter(id=self.kwargs['pk'])
 
 
@@ -88,70 +71,6 @@ def price_changes(request):
 
     return render(request, 'price-changes.html', context=context)
 
-def picker(request):
-    """ Respond to a request to display player picker """
-    context = {}
-
-    # Get the next game week
-    next_gameweek = get_next_gameweek()
-    events = Event.objects.all().filter(id__gte=next_gameweek.id).order_by('id')[
-             :properties.number_of_gameweeks]
-    context['events'] = events
-
-    filtered_players = PickerFilter(
-        request.GET,
-        queryset=Player.objects.all().order_by('-ep_next')
-    )
-    context['filtered_players'] = filtered_players
-
-    # We want to seed the lowest and greatest values possible for fdr
-    context['easiest'] = properties.fdr_easiest
-    context['hardest'] = properties.fdr_hardest
-
-    # Get this page and add the players upcomign fixtures
-    paginated_filtered_players = Paginator(filtered_players.qs, properties.page_size)
-    page_number = request.GET.get('page')
-    player_page_obj = paginated_filtered_players.get_page(page_number)
-    for player in player_page_obj.object_list:
-        player.player_team.next_games = \
-            get_next_n_games_fdr(player.player_team, next_gameweek, properties.number_of_gameweeks)
-    context['player_page_obj'] = player_page_obj
-
-    return render(request, 'picker.html', context=context)
-
-
-def predictions(request):
-    """ Respond to a request to display player data by Total Points """
-    context = {}
-
-    # Get the next game week
-    gameweek = get_last_gameweek()
-    events = Event.objects.all().filter(id__gte=gameweek.id).order_by('id')[
-             :properties.number_of_gameweeks]
-    context['events'] = events
-
-    # Load the predictions
-    filtered_players = PredictionsFilter(
-        request.GET,
-        queryset=PlayerPrediction.latest_gameweek().order_by('-prediction')
-    )
-    context['filtered_players'] = filtered_players
-
-    # We want to seed the lowest and greatest values possible for fdr
-    context['easiest'] = properties.fdr_easiest
-    context['hardest'] = properties.fdr_hardest
-
-    # Get this page and add the players upcomign fixtures
-    paginated_filtered_players = Paginator(filtered_players.qs, properties.page_size)
-    page_number = request.GET.get('page')
-    player_page_obj = paginated_filtered_players.get_page(page_number)
-    for player in player_page_obj.object_list:
-        player.player.player_team.next_games = \
-            get_next_n_games_fdr(player.player.player_team, gameweek,
-                                 properties.number_of_gameweeks)
-    context['player_page_obj'] = player_page_obj
-
-    return render(request, 'predictions.html', context=context)
 
 def prediction_evaluator(request):
     """ Respond to a request to display player data by Total Points """

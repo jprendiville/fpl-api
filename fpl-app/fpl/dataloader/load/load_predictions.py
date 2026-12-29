@@ -164,3 +164,4 @@ def get_predictions(this_gameweek):
         PlayerPrediction.objects.filter(season_id=season, gameweek_id=week).delete()
         PlayerPrediction.objects.bulk_create(records)
     logger.info("Saved %s predictions for gameweek %s", len(records), week)
+    return len(records)

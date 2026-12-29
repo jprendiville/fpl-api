@@ -1,5 +1,5 @@
-""" Filters for player dropdowns for the Player and Picker pages """
-from django_filters import CharFilter, FilterSet, NumberFilter, \
+""" Filters for price changes and prediction evaluation """
+from django_filters import FilterSet, NumberFilter, \
     ModelChoiceFilter
 
 from common.models.event import Event
@@ -19,16 +19,6 @@ class PlayerFilter(FilterSet):
         order_by = ['player_team']
 
 
-class PredictionsFilter(FilterSet):
-    """ Filter used on the player pages to select by player type or team """
-
-    class Meta:
-        """ Meta class to define the model and fields used for the Filter """
-        model = PlayerPrediction
-        fields = ['player__player_type','player__player_team']
-        order_by = ['player__player_team']
-
-
 class PredictionEvaluatorFilter(FilterSet):
     """ Filter used on the prediction page to select by prediction or total points """
     gameweek = ModelChoiceFilter(queryset=Event.objects.filter(finished=True)
@@ -41,14 +31,3 @@ class PredictionEvaluatorFilter(FilterSet):
         model = PlayerPrediction
         fields = ['season', 'gameweek', 'prediction', 'player__player_type',
                   'player__player_team']
-
-
-class PickerFilter(FilterSet):
-    """ Filter used on the player pages to select by player type or team """
-    web_name = CharFilter(lookup_expr='icontains')
-
-    class Meta:
-        """ Meta class to define the model and fields used for the Filter """
-        model = Player
-        fields = ['player_type', 'player_team', 'web_name']
-        order_by = ['player_team']
