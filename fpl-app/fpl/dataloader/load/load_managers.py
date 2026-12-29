@@ -78,7 +78,8 @@ def parse_and_save_history(manager, manager_data):
     :param manager: manager object
     :param manager_data: raw manager data
     """
-    history = History(**manager_data.get('entry_history'))
+    # FPL can add fields that are not part of our history schema.
+    history, = validate_json_against_model([manager_data['entry_history'].copy()], History)
     history.manager = manager
     history.id = get_manager_history_id(history)
     History.save(history)
@@ -179,12 +180,11 @@ def parse_and_save_manager_information(manager, manager_information):
         ClassicLeague.objects.filter(league_id=league_data.league_id, manager_id=manager.id).delete()
         league_data.save()
 
-        for active_phase in active_phases_data:
-            active_phase['classic_league'] = league_data
-            active_phase['manager'] = manager
-            active_phase.pop('league_id')
-            active_phase['id'] = get_manager_league_phase(active_phase)
-            ClassicLeaguePhase.objects.update_or_create(**active_phase)
+        for active_phase in validate_json_against_model(active_phases_data, ClassicLeaguePhase):
+            active_phase.classic_league = league_data
+            active_phase.manager = manager
+            active_phase.id = get_manager_league_phase(active_phase)
+            active_phase.save()
 
 
     Information.save(manager_information_data)
@@ -201,12 +201,13 @@ def parse_and_save_manager_standings(managers_standings_data, event):
     standings_data = managers_standings_data['standings']
 
     league_id = managers_standings_data['league']['id']
-    classic_league_standings = {ClassicLeagueStandings(**data_dict)
-                                for data_dict in standings_data['results']}
-    classic_league_standings = {obj.set_field_defaults() or obj for obj in classic_league_standings}
+    classic_league_standings = validate_json_against_model(
+        standings_data['results'], ClassicLeagueStandings
+    )
 
     custom_session = CustomSession(request)
     for standing in classic_league_standings:
+        standing.set_field_defaults()
         get_or_save_manager_team(league_id, standing.entry, event)
         standing.league_id = league_id
         standing.gameweek = event
