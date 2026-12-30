@@ -71,7 +71,7 @@ class GeneralProperties:
                  message_short_timeout, message_timeout, reload_data,
                  reload_fixtures, debug_mode, page_size, league_page_size,
                  progression_players_to_show, team_previous_position_file,
-                 number_of_gameweeks, ml_enabled, minutes_played,
+                 number_of_gameweeks, ml_enabled, minutes_played, minimum_actual,
                  rolling_average, manager_ids, league_access_denied):
         """ Inits for General Properties """
         self.reload_full_cache_time = reload_full_cache_time
@@ -93,6 +93,7 @@ class GeneralProperties:
         self.number_of_gameweeks = number_of_gameweeks
         self.ml_enabled = ml_enabled
         self.minutes_played = minutes_played
+        self.minimum_actual = minimum_actual
         self.rolling_average = rolling_average
         self.manager_ids = manager_ids
         self.league_access_denied = league_access_denied
@@ -135,6 +136,7 @@ class Properties:
         self.number_of_gameweeks = general_properties.number_of_gameweeks
         self.ml_enabled = general_properties.ml_enabled
         self.minutes_played = general_properties.minutes_played
+        self.minimum_actual = general_properties.minimum_actual
         self.rolling_average = general_properties.rolling_average
         self.manager_ids = general_properties.manager_ids
         self.league_access_denied = general_properties.league_access_denied
@@ -269,6 +271,7 @@ def load_and_validate_props():
             int(config['DEFAULT']['number_of_gameweeks']),
             bool(str2bool(config['DEFAULT']['ml_enabled'])),
             int(config['DEFAULT']['minutes_played']),
+            int(config['DEFAULT']['minimum_actual']),
             int(config['DEFAULT']['rolling_average']),
             config['DEFAULT']['manager_ids'],
             config['DEFAULT']['league_access_denied'])

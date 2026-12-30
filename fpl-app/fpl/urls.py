@@ -12,7 +12,6 @@ urlpatterns = [
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
 
     path("api/v1/", include(("api.v1.urls", "api-v1"), namespace="v1")),
-    # path('players/', include('players.urls'), name='players'),
     # path('access-denied/', views.denied_page, name='access-denied'),
     # path('500/', views.server_error, name='server-error'),
 ]

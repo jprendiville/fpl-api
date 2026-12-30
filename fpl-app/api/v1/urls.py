@@ -2,6 +2,7 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
 from common.api.v1.views import EventViewSet
+from players.api.v1.evaluator import PredictionEvaluatorView
 from manager.api.v1.standings import LeagueStandingsView
 from manager.api.v1.views import ClassicLeagueReloadView, \
     LeagueProgressionView, ManagersViewSet
@@ -33,6 +34,7 @@ prediction_history_list = PlayerPredictionHistoryViewSet.as_view({'get': 'list'}
 
 urlpatterns = [
     path('', include(router.urls)),
+    path("prediction-evaluator/", PredictionEvaluatorView.as_view(), name="prediction-evaluator"),
     path("live-fixtures/", LiveFixturesView.as_view(), name="live-fixtures"),
     path('players/<int:player_id>/player-history/', player_history_list, name='player-history-by-player'),
     path('predictions/<int:player_id>/player-history/', prediction_history_list, name='prediction-history-by-player'),
