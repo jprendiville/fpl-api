@@ -111,11 +111,14 @@ def predict_points(rows, features, week):
     return pd.concat(predictions) if predictions else pd.DataFrame()
 
 
-def get_predictions(this_gameweek):
+def forecast_records(this_gameweek, *, completed_only=False):
     """Forecast every player with a fixture, training only on earlier rounds."""
     week = this_gameweek.id
     properties = get_properties()
     history = PlayerHistory.objects.filter(round__lte=week, element__isnull=False)
+    if completed_only:
+        from common.models.event import Event
+        history = history.filter(round__in=Event.objects.filter(finished=True).values("id"))
     fields = ['element', 'round', 'kickoff_time', 'opponent_team', 'was_home',
               'team_h_score', 'team_a_score', *STATS]
     rows = pd.DataFrame.from_records(history.values(*fields))
@@ -159,6 +162,14 @@ def get_predictions(this_gameweek):
             team_a_score=None if pd.isna(row.team_a_score) else row.team_a_score,
             finished=this_gameweek.finished,
         ))
+    return records
+
+
+def get_predictions(this_gameweek):
+    records = forecast_records(this_gameweek)
+    if not records:
+        return
+    week, season = this_gameweek.id, records[0].season_id
     with transaction.atomic():
         Season.objects.get_or_create(season=season)
         PlayerPrediction.objects.filter(season_id=season, gameweek_id=week).delete()

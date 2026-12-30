@@ -29,6 +29,17 @@ class ManagersViewSet(ViewSet):
     GET /api/v1/managers/{id}/leagues/
     """
 
+    @extend_schema(responses=inline_serializer("ManagerDefaults", fields={
+        "manager_ids": serializers.ListField(child=serializers.CharField()),
+    }))
+    @action(detail=False, methods=["get"])
+    def defaults(self, request):
+        """Return configured manager IDs without loading any manager data."""
+        ids = (part.strip() for part in properties.manager_ids.split(","))
+        return Response({"manager_ids": list(dict.fromkeys(
+            value for value in ids if value.isascii() and value.isdigit() and value.strip("0")
+        ))})
+
     @extend_schema(
         parameters=[
             OpenApiParameter(
