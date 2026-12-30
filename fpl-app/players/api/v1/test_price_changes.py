@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.test import TestCase
 
 from players.models import ElementType, Player
@@ -22,6 +24,17 @@ class PriceChangesTests(TestCase):
         self.assertEqual([p["old_cost"] for p in rows], [58, 55, 59])
         self.assertEqual(rows[2]["cost_change_event"], -2)
         self.assertEqual((rows[0]["team"], rows[0]["position"]), ("BHA", "DEF"))
+
+    @patch("common.api.v1.pagination.get_properties")
+    def test_paginated_directions_use_configured_size(self, properties):
+        properties.return_value.page_size = 1
+        rises = self.client.get(self.url, {"direction": "rises", "page": 2}).json()
+        self.assertEqual(rises["page_size"], 1)
+        self.assertEqual(rises["count"], 2)
+        self.assertEqual([p["id"] for p in rises["results"]], [1])
+        falls = self.client.get(self.url, {"direction": "falls"}).json()
+        self.assertEqual(falls["count"], 1)
+        self.assertEqual(falls["results"][0]["id"], 2)
 
     def test_shared_filters(self):
         params = dict(player_team=1, player_type=2, max_cost=56)

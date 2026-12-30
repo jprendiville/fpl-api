@@ -21,8 +21,6 @@ def reset_migrations_and_drop_tables():
         'django.contrib.staticfiles',
         'django_extensions',
         'django_filters',
-        'widget_tweaks',
-        'bootstrap_modal_forms',
         'fpl',
     ]]
 

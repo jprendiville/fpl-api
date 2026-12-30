@@ -1,6 +1,8 @@
 from collections import defaultdict
 from datetime import UTC, datetime
 
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
+from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -41,6 +43,17 @@ def comparison(prediction, matches):
 
 
 class PredictionEvaluatorView(APIView):
+    @extend_schema(
+        parameters=[OpenApiParameter("gameweek", int, description="Defaults to the latest completed week.")],
+        responses=inline_serializer("PredictionEvaluation", fields={
+            "weeks": serializers.ListField(child=serializers.IntegerField()),
+            "gameweek": serializers.IntegerField(allow_null=True),
+            "default_minutes": serializers.IntegerField(),
+            "page_size": serializers.IntegerField(min_value=1),
+            "default_actual": serializers.IntegerField(),
+            "players": serializers.ListField(child=serializers.DictField()),
+        }),
+    )
     def get(self, request):
         predictions = PlayerPrediction.latest_season().filter(
             finished=True, gameweek__finished=True,
@@ -55,6 +68,7 @@ class PredictionEvaluatorView(APIView):
         properties = get_properties()
         defaults = {
             "default_minutes": properties.minutes_played,
+            "page_size": properties.page_size,
             "default_actual": properties.minimum_actual,
         }
         if not weeks:

@@ -47,7 +47,7 @@ class PlayerListSerializer(serializers.ModelSerializer):
         model = Player
         exclude = ("player_team", "player_type")
 
-    def get_next_games(self, obj):
+    def get_next_games(self, obj) -> list[dict]:
         next_gameweek = get_next_gameweek()
         return get_next_n_games_fdr(
             obj.player_team,
@@ -68,7 +68,7 @@ class PlayerDefenceSerializer(serializers.ModelSerializer):
         # include all model fields except the FK sources (we expose them as team/type above)
         exclude = ("player_team", "player_type")
 
-    def get_next_games(self, obj):
+    def get_next_games(self, obj) -> list[dict]:
         next_gameweek = get_next_gameweek()
         return get_next_n_games_fdr(
             obj.player_team,
@@ -137,5 +137,5 @@ class PlayerPredictionHistorySerializer(serializers.ModelSerializer):
             "gameweek",
         ]
 
-    def get_home_away(self, obj):
+    def get_home_away(self, obj) -> str:
         return "H" if obj.was_home else "A"

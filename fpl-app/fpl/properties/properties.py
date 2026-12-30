@@ -72,7 +72,7 @@ class GeneralProperties:
                  reload_fixtures, debug_mode, page_size, league_page_size,
                  progression_players_to_show, team_previous_position_file,
                  number_of_gameweeks, ml_enabled, minutes_played, minimum_actual,
-                 rolling_average, manager_ids, league_access_denied):
+                 rolling_average, manager_ids):
         """ Inits for General Properties """
         self.reload_full_cache_time = reload_full_cache_time
         self.reload_live_cache_time = reload_live_cache_time
@@ -87,6 +87,8 @@ class GeneralProperties:
         self.reload_fixtures = reload_fixtures
         self.debug_mode = debug_mode
         self.page_size = page_size
+        if page_size < 1:
+            raise ValueError("page_size must be positive")
         self.league_page_size = league_page_size
         self.progression_players_to_show = progression_players_to_show
         self.team_previous_position_file = team_previous_position_file
@@ -96,7 +98,6 @@ class GeneralProperties:
         self.minimum_actual = minimum_actual
         self.rolling_average = rolling_average
         self.manager_ids = manager_ids
-        self.league_access_denied = league_access_denied
 
 
 class Properties:
@@ -139,7 +140,6 @@ class Properties:
         self.minimum_actual = general_properties.minimum_actual
         self.rolling_average = general_properties.rolling_average
         self.manager_ids = general_properties.manager_ids
-        self.league_access_denied = general_properties.league_access_denied
         self.fdr_easiest = fdr_properties.fdr_easiest
         self.fdr_hardest = fdr_properties.fdr_hardest
         self.text_font = path_properties.text_font
@@ -273,8 +273,7 @@ def load_and_validate_props():
             int(config['DEFAULT']['minutes_played']),
             int(config['DEFAULT']['minimum_actual']),
             int(config['DEFAULT']['rolling_average']),
-            config['DEFAULT']['manager_ids'],
-            config['DEFAULT']['league_access_denied'])
+            config['DEFAULT']['manager_ids'])
         fdr_properties = FDRProperties(
             config['DEFAULT']['fdr_easiest'],
             config['DEFAULT']['fdr_hardest'])

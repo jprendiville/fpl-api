@@ -56,8 +56,6 @@ INSTALLED_APPS = [
     "django_filters",
     "corsheaders",
     "drf_spectacular",
-    'widget_tweaks',
-    'bootstrap_modal_forms',
     'fpl',
     'teams',
     'players',
@@ -76,7 +74,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'fpl.middleware.AccessMiddleware',
 ]
 
 CORS_ALLOWED_ORIGINS = [
@@ -90,8 +87,7 @@ REST_FRAMEWORK = {
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ],
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
-    "PAGE_SIZE": 15,
+    "DEFAULT_PAGINATION_CLASS": "common.api.v1.pagination.ConfiguredPagination",
 }
 
 SPECTACULAR_SETTINGS = {
@@ -104,7 +100,7 @@ ROOT_URLCONF = 'fpl.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': ['templates'],
+        'DIRS': [],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -189,9 +185,6 @@ CSRF_COOKIE_SECURE = True
 # https://docs.djangoproject.com/en/3.2/howto/static-files/
 
 STATIC_URL = '/fpl/static/'
-STATICFILES_DIRS = (
-    os.path.join(BASE_DIR, "fpl/static"),
-)
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field

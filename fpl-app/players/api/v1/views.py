@@ -2,6 +2,8 @@ import logging
 from django.db.models import F, Q
 
 from rest_framework import filters as drf_filters
+from rest_framework.exceptions import ValidationError
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
@@ -45,12 +47,15 @@ class PlayerViewSet(ReadOnlyModelViewSet):
         "total_points", "now_cost", "selected_by_percent",
         "event_points", "form", "value_form", "vapm", "web_name", "id",
     ]
-    ordering = ["-total_points"]
+    ordering = ["-total_points", "id"]
 
+@extend_schema_view(list=extend_schema(parameters=[
+    OpenApiParameter("direction", str, enum=["rises", "falls"],
+                     description="Paginate one direction. Omit for the full list of movers."),
+]))
 class PriceChangesViewSet(ReadOnlyModelViewSet):
     """Current gameweek movers. Prices and max_cost use tenths of a million."""
     serializer_class = PriceChangeSerializer
-    pagination_class = None
     filter_backends = [DjangoFilterBackend]
     filterset_class = PlayerFilter
     queryset = (
@@ -60,6 +65,20 @@ class PriceChangesViewSet(ReadOnlyModelViewSet):
         .annotate(old_cost=F("now_cost") - F("cost_change_event"))
         .order_by("-cost_change_event", F("selected_by_percent").desc(nulls_last=True), "id")
     )
+
+    def paginate_queryset(self, queryset):
+        direction = self.request.query_params.get("direction")
+        if direction is None:
+            return None  # Preserve the original combined, unpaginated response.
+        if direction == "rises":
+            queryset = queryset.filter(cost_change_event__gt=0)
+        elif direction == "falls":
+            queryset = queryset.filter(cost_change_event__lt=0).order_by(
+                "cost_change_event", F("selected_by_percent").desc(nulls_last=True), "id"
+            )
+        else:
+            raise ValidationError({"direction": "Choose rises or falls."})
+        return super().paginate_queryset(queryset)
 
 
 class PlayerHistoryViewSet(ReadOnlyModelViewSet):
@@ -109,7 +128,7 @@ class PredictionsViewSet(ReadOnlyModelViewSet):
         "player__web_name",
         "player__id",
     ]
-    ordering = ["-prediction"]
+    ordering = ["-prediction", "pk"]
 
     def get_queryset(self):
         """
@@ -169,14 +188,14 @@ class DefenceViewSet(ReadOnlyModelViewSet):
         "clean_sheets","goals_conceded","starts","minutes",
         "clean_sheets_per_90","goals_conceded_per_90","total_points","form"
     ]
-    ordering = ["-clean_sheets", "-total_points", "now_cost"]  # default
+    ordering = ["-clean_sheets", "-total_points", "now_cost", "id"]
 
 
 class TransfersInViewSet(ReadOnlyModelViewSet):
     serializer_class = PlayerListSerializer
 
     def get_queryset(self):
-        qs = Player.objects.order_by("-transfers_in_event")
+        qs = Player.objects.order_by("-transfers_in_event", "id")
         return PlayerFilter(self.request.GET, queryset=qs).qs
 
 
@@ -184,7 +203,7 @@ class TransfersOutViewSet(ReadOnlyModelViewSet):
     serializer_class = PlayerListSerializer
 
     def get_queryset(self):
-        qs = Player.objects.order_by("-transfers_out_event")
+        qs = Player.objects.order_by("-transfers_out_event", "id")
         return PlayerFilter(self.request.GET, queryset=qs).qs
 
 

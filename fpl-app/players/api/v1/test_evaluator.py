@@ -30,9 +30,11 @@ class EvaluatorTests(TestCase):
     @patch("players.api.v1.evaluator.get_properties")
     def test_filter_defaults_do_not_exclude_players(self, properties):
         properties.return_value.minutes_played = 45
+        properties.return_value.page_size = 7
         properties.return_value.minimum_actual = 5
         data = self.client.get(self.url).json()
         self.assertEqual(data["default_minutes"], 45)
+        self.assertEqual(data["page_size"], 7)
         self.assertEqual(data["default_actual"], 5)
         self.assertEqual(len(data["players"]), 1)
 

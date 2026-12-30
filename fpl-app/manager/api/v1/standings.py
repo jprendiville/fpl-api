@@ -3,6 +3,8 @@ from collections import defaultdict
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from requests import RequestException
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
+from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -83,6 +85,16 @@ def saved_rows(league_id, week):
 class LeagueStandingsView(APIView):
     live = False
 
+    @extend_schema(
+        parameters=[OpenApiParameter("gameweek", int, description="Classic standings only.")],
+        responses=inline_serializer("LeagueStandingsResult", fields={
+            "league_id": serializers.IntegerField(),
+            "name": serializers.CharField(allow_null=True),
+            "gameweek": serializers.IntegerField(allow_null=True),
+            "weeks": serializers.ListField(child=serializers.IntegerField()),
+            "results": serializers.ListField(child=serializers.DictField()),
+        }),
+    )
     def get(self, request, league_id):
         weeks = list(Event.objects.filter(finished=True).order_by("-id").values_list("id", flat=True))
         name = ClassicLeague.objects.filter(league_id=league_id).values_list("name", flat=True).first()

@@ -49,7 +49,7 @@ class ClassicLeagueSerializer(serializers.Serializer):
     entry_last_rank = serializers.IntegerField(required=False, allow_null=True)
     movement = serializers.SerializerMethodField()  # "up" | "down" | "same" | None
 
-    def get_movement(self, obj):
+    def get_movement(self, obj) -> str | None:
         # 1) If your model already stores movement (enum/string), surface it.
         # mv = getattr(obj, "movement", None)
         # if mv is not None:

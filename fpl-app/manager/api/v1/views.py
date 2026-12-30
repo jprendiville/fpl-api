@@ -1,12 +1,12 @@
 # views.py
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
-    OpenApiExample, OpenApiParameter, extend_schema
+    OpenApiExample, OpenApiParameter, extend_schema, inline_serializer
 )
 from rest_framework.views import APIView
 from rest_framework.viewsets import ViewSet
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.decorators import action
 
 from common.api.v1.views import properties
@@ -132,6 +132,7 @@ class ManagersViewSet(ViewSet):
     # -------- NEW: leagues (per-manager) --------
     @extend_schema(
         operation_id="manager_leagues_detail",
+        parameters=[OpenApiParameter("id", int, OpenApiParameter.PATH)],
         responses={200: ManagerLeaguesSerializer},
     )
     @action(detail=True, methods=["get"], url_path="leagues")
@@ -171,6 +172,16 @@ class ClassicLeagueReloadView(APIView):
     POST /api/v1/reload-league/<league_id>/
     Body: { "manager_id": 1162054 }
     """
+    @extend_schema(
+        parameters=[OpenApiParameter("manager_id", int, description="Required if omitted from the body.")],
+        request=inline_serializer("LeagueReload", fields={"manager_id": serializers.IntegerField(required=False)}),
+        responses=inline_serializer("LeagueReloadResult", fields={
+            "status": serializers.CharField(),
+            "league_id": serializers.IntegerField(),
+            "manager_id": serializers.IntegerField(),
+            "events_processed": serializers.IntegerField(),
+        }),
+    )
     def post(self, request, league_id: int):
         manager_id = request.data.get("manager_id") or request.query_params.get("manager_id")
         if not manager_id:

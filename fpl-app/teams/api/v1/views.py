@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets, filters as drf_filters
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.response import Response
@@ -37,6 +38,7 @@ class LeagueTableViewSet(viewsets.ViewSet):
       - GET /api/v1/league-table/?event_date=2025-09-01
     """
 
+    @extend_schema(parameters=[LeagueTableQuerySerializer], responses=LeagueTableSerializer(many=True))
     def list(self, request, *args, **kwargs):
         query = LeagueTableQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)

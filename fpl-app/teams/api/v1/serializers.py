@@ -19,7 +19,7 @@ class TeamFdrSerializer(serializers.ModelSerializer):
         model = Team
         fields = ["id", "name", "short_name", "code", "next_games"]
 
-    def get_next_games(self, team):
+    def get_next_games(self, team) -> list[dict]:
         next_gw = get_current_gameweek()
         return get_next_n_games_fdr(team, next_gw, properties.number_of_gameweeks)
 

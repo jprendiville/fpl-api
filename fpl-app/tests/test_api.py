@@ -9,6 +9,16 @@ from players.api.v1.views import DefenceViewSet, PlayerViewSet
 class TestUrls(SimpleTestCase):
     """ Test suite for urls """
 
+    def test_admin_and_api_docs_render_without_legacy_templates(self):
+        for name in ("admin:login", "swagger-ui"):
+            with self.subTest(name=name):
+                self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+
+    def test_retired_html_pages_are_unavailable(self):
+        for path in ("/players/prediction-evaluator", "/access-denied/", "/500/"):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 404)
+
     def test_players_list_url(self):
         """players list endpoint is routed and named correctly"""
         url = reverse('v1:players-list')
