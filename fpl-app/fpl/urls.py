@@ -13,7 +13,6 @@ urlpatterns = [
 
     path("api/v1/", include(("api.v1.urls", "api-v1"), namespace="v1")),
     # path('players/', include('players.urls'), name='players'),
-    # path('penalty/', include('penalties.urls'), name='penalty'),
     # path('access-denied/', views.denied_page, name='access-denied'),
     # path('500/', views.server_error, name='server-error'),
 ]

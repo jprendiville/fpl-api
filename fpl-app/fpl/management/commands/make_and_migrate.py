@@ -21,7 +21,6 @@ class Command(BaseCommand):
             'players',
             'manager',
             ('common', '0002_initial'),
-            'penalties',
         ]
 
         for item in migrations_in_order:

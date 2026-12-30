@@ -12,7 +12,6 @@ from manager.models import ClassicLeague, ClassicLeagueStandings, History,\
     Information, ManagerTeam, Pick
 from manager.models.classic_league_live_standings import \
     ClassicLeagueLiveStandings
-from penalties.models.penalty import Penalty
 from players.models import ElementType, Event, Fixture, Player, PlayerHistory, \
     PlayerPrediction, PlayerStatus
 from common.models.season import Season
@@ -189,17 +188,6 @@ class TestModels(TestCase):
             opponent=self.away_team
         )
 
-        self.penalty = Penalty.objects.create(
-            id=1,
-            team=self.home_team,
-            taker=self.player1,
-            goalkeeper=self.player2,
-            gameweek=self.event_current,
-            venue=Penalty.Venue.HOME,
-            result=Penalty.Result.SCORED,
-            var_awarded=False
-        )
-
         self.manager = ManagerTeam.objects.create(
             id=123,
             last_updated_gameweek=self.event_current.id
@@ -308,11 +296,6 @@ class TestModels(TestCase):
         """ Test that a manager history can be created and is valid """
         results = Player.objects.filter(Q(id=self.player1.id))
         assert self.player1_history1 in results.get().playerhistory_set.all()
-
-    def test_penalty(self):
-        """ Test that a penalty can be created and is valid """
-        results = Penalty.objects.filter(Q(id=self.penalty.id))
-        assert self.penalty in results
 
     def test_manager(self):
         """ Test that a manager can be created and is valid """

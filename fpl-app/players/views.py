@@ -6,10 +6,9 @@ from django.core.paginator import Paginator
 from django.db.models import F, Func
 from django.shortcuts import render
 
-from common.utils import get_current_gameweek
 from fpl.properties.properties import get_properties
-from players.filters import PlayerFilter, PredictionEvaluatorFilter
-from players.models import Event, Player, PlayerPrediction
+from players.filters import PredictionEvaluatorFilter
+from players.models import Player, PlayerPrediction
 
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
@@ -27,49 +26,6 @@ class PlayerHistoryView(BSModalReadView):
     def get_queryset(self):
         """ Return the player """
         return super().get_queryset().filter(id=self.kwargs['pk'])
-
-
-def price_changes(request):
-    """ Respond to a request to display price changes """
-    context = {}
-
-    # Get the next game week
-    next_gameweek = get_current_gameweek()
-    events = Event.objects.all().filter(id__gte=next_gameweek.id).order_by('id')[
-             :properties.number_of_gameweeks]
-    context['events'] = events
-
-    filtered_price_increases = PlayerFilter(
-        request.GET,
-        queryset=Player.objects.all().order_by('-cost_change_event', '-selected_by_percent')
-    )
-    filtered_price_decreases = PlayerFilter(
-        request.GET,
-        queryset=Player.objects.all().order_by('-cost_change_event_fall', '-selected_by_percent')
-    )
-    context['filtered_price_increases'] = filtered_price_increases
-    context['filtered_price_decreases'] = filtered_price_decreases
-
-    # Because both page obj can be different sizes, use the largest to do pagination
-    largest_page_obj = filtered_price_increases \
-        if len(filtered_price_increases.qs) > len(filtered_price_decreases.qs) \
-        else filtered_price_decreases
-    context['largest_page_obj'] = largest_page_obj
-
-    # Get this page
-    page_number = request.GET.get('page')
-    paginated_filtered_price_increases = Paginator(filtered_price_increases.qs,
-                                                   properties.page_size)
-    paginated_filtered_price_decreases = Paginator(filtered_price_decreases.qs,
-                                                   properties.page_size)
-
-    price_increases_page_obj = paginated_filtered_price_increases.get_page(page_number)
-    price_decreases_page_obj = paginated_filtered_price_decreases.get_page(page_number)
-
-    context['price_increases_page_obj'] = price_increases_page_obj
-    context['price_decreases_page_obj'] = price_decreases_page_obj
-
-    return render(request, 'price-changes.html', context=context)
 
 
 def prediction_evaluator(request):

@@ -63,7 +63,6 @@ INSTALLED_APPS = [
     'players',
     'common',
     'manager',
-    'penalties',
     'settings',
     'tweets',
 ]
@@ -150,7 +149,6 @@ if os.getenv('GITHUB_ACTIONS'):
 MIGRATION_MODULES = {
     'players': 'players.migrations',
     'manager': 'manager.migrations',
-    'penalties': 'penalties.migrations',
     'common': 'common.migrations',
     'teams': 'teams.migrations',
     # Add other apps in the order they should be migrated

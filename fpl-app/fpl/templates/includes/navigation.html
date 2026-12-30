@@ -3,18 +3,7 @@
     <div class="btn-group">
         <button type="button" class="btn btn-primary btn-nav dropdown-toggle" data-bs-toggle="dropdown">Players</button>
         <ul class="dropdown-menu">
-            <li data-trigger-spinner="true"><a class="dropdown-item" href="{% url 'price-changes' %}">Price Changes</a></li>
             <li data-trigger-spinner="true"><a class="dropdown-item" href="{% url 'prediction-evaluator' %}">Prediction Evaluator</a></li>
-        </ul>
-    </div>
-
-
-    <div class="btn-group">
-        <button type="button" class="btn btn-primary btn-nav dropdown-toggle" data-bs-toggle="dropdown">Penalties</button>
-        <ul class="dropdown-menu">
-            <li data-trigger-spinner="true"><a class="dropdown-item" href="{% url 'penalties' %}">Penalties</a></li>
-            <li class="dropdown-divider"></li>
-            <li data-trigger-spinner="true"><a class="dropdown-item" href="{% url 'create' %}">Penalty Create</a></li>
         </ul>
     </div>
 </div>

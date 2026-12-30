@@ -1,4 +1,5 @@
 import logging
+from django.db.models import F, Q
 
 from rest_framework import filters as drf_filters
 from django_filters.rest_framework import DjangoFilterBackend
@@ -6,7 +7,7 @@ from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from fpl.properties.properties import get_properties
 from players.models import ElementType, Player, PlayerHistory, PlayerPrediction
-from .serializers import ElementTypeSerializer, PlayerDefenceSerializer, \
+from .serializers import ElementTypeSerializer, PlayerDefenceSerializer, PriceChangeSerializer, \
     PlayerHistorySerializer, PlayerListSerializer, \
     PlayerPredictionHistorySerializer, PlayerPredictionSerializer
 from .filters import PlayerFilter, PredictionFilter
@@ -45,6 +46,21 @@ class PlayerViewSet(ReadOnlyModelViewSet):
         "event_points", "form", "value_form", "vapm", "web_name", "id",
     ]
     ordering = ["-total_points"]
+
+class PriceChangesViewSet(ReadOnlyModelViewSet):
+    """Current gameweek movers. Prices and max_cost use tenths of a million."""
+    serializer_class = PriceChangeSerializer
+    pagination_class = None
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = PlayerFilter
+    queryset = (
+        Player.objects.filter(Q(cost_change_event__gt=0) | Q(cost_change_event__lt=0),
+                              now_cost__isnull=False)
+        .select_related("player_team", "player_type", "player_status")
+        .annotate(old_cost=F("now_cost") - F("cost_change_event"))
+        .order_by("-cost_change_event", F("selected_by_percent").desc(nulls_last=True), "id")
+    )
+
 
 class PlayerHistoryViewSet(ReadOnlyModelViewSet):
     serializer_class = PlayerHistorySerializer

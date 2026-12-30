@@ -24,6 +24,19 @@ class ElementTypeMiniSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class PriceChangeSerializer(serializers.ModelSerializer):
+    old_cost = serializers.IntegerField(read_only=True)
+    team = serializers.CharField(source="player_team.short_name", default=None)
+    position = serializers.CharField(source="player_type.singular_name_short", default=None)
+    availability = serializers.CharField(source="player_status.description", default=None)
+
+    class Meta:
+        model = Player
+        fields = ("id", "web_name", "team", "position", "status", "availability", "news",
+                  "old_cost", "now_cost", "cost_change_event", "selected_by_percent",
+                  "total_points", "form", "vapm", "ep_next")
+
+
 class PlayerListSerializer(serializers.ModelSerializer):
     team = TeamSerializer(source="player_team", read_only=True)
     type = ElementTypeMiniSerializer(source="player_type", read_only=True)

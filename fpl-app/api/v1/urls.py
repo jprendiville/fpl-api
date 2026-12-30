@@ -7,7 +7,7 @@ from manager.api.v1.views import ClassicLeagueReloadView, \
     LeagueProgressionView, ManagersViewSet
 from players.api.v1.views import DefenceViewSet, ElementTypeViewSet, \
     PlayerHistoryViewSet, PlayerPredictionHistoryViewSet, PlayerViewSet, \
-    PredictionsViewSet, \
+    PredictionsViewSet, PriceChangesViewSet, \
     TransfersInViewSet, \
     TransfersOutViewSet
 from settings.api.v1.views import PlayerStatusSettingsView
@@ -17,6 +17,7 @@ from teams.api.v1.live_fixtures import LiveFixturesView
 
 router = DefaultRouter()
 router.register(r"players", PlayerViewSet, basename="players")
+router.register("price-changes", PriceChangesViewSet, basename="price-changes")
 router.register(r"defence", DefenceViewSet, basename="defence")
 router.register("transfers-in", TransfersInViewSet, basename="transfers-in")
 router.register("transfers-out", TransfersOutViewSet, basename="transfers-out")

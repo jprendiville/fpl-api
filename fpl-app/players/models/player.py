@@ -278,14 +278,6 @@ class Player(BaseModel):
             return 'Available'
         return self.news
 
-    def formatted_old_cost(self):
-        """ Return old cost formatted """
-        return f"£{((self.now_cost / 10) - round(self.cost_change_event / 10, 2)):.2f}"
-
-    def formatted_price_change(self):
-        """ Return price change formatted """
-        return f"£{self.cost_change_event / 10}"
-
     def full_clean(self, exclude=None, validate_unique=True):
         exclude = exclude or []
         exclude.extend(['player_team', 'player_type'])
