@@ -13,6 +13,7 @@ from players.api.v1.views import DefenceViewSet, ElementTypeViewSet, \
 from settings.api.v1.views import PlayerStatusSettingsView
 from settings.api.v1.admin_actions import AdminActionsView
 from teams.api.v1.views import FdrViewSet, LeagueTableViewSet, TeamViewSet
+from teams.api.v1.live_fixtures import LiveFixturesView
 
 router = DefaultRouter()
 router.register(r"players", PlayerViewSet, basename="players")
@@ -31,6 +32,7 @@ prediction_history_list = PlayerPredictionHistoryViewSet.as_view({'get': 'list'}
 
 urlpatterns = [
     path('', include(router.urls)),
+    path("live-fixtures/", LiveFixturesView.as_view(), name="live-fixtures"),
     path('players/<int:player_id>/player-history/', player_history_list, name='player-history-by-player'),
     path('predictions/<int:player_id>/player-history/', prediction_history_list, name='prediction-history-by-player'),
     path("reload-league/<int:league_id>/", ClassicLeagueReloadView.as_view(), name="reload-league"),
