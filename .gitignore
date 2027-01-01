@@ -2,3 +2,11 @@
 __pycache__/
 *.iml
 venv/
+.env
+.env.*
+!.env.example
+.pgpass
+*.log
+*.log.*
+fpl-app/staticfiles/
+.idea/

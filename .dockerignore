@@ -1,0 +1,12 @@
+**
+!fpl-app/
+fpl-app/**
+!fpl-app/**/*.py
+!fpl-app/requirements.txt
+!fpl-app/fpl/properties.ini
+!fpl-app/fpl/team_position_*.json
+!entrypoint.sh
+fpl-app/staticfiles/
+**/.env*
+**/.pgpass
+**/__pycache__/

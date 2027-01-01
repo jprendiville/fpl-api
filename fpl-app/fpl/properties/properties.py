@@ -273,7 +273,7 @@ def load_and_validate_props():
             int(config['DEFAULT']['minutes_played']),
             int(config['DEFAULT']['minimum_actual']),
             int(config['DEFAULT']['rolling_average']),
-            config['DEFAULT']['manager_ids'])
+            os.getenv("FPL_MANAGER_IDS", config['DEFAULT']['manager_ids']))
         fdr_properties = FDRProperties(
             config['DEFAULT']['fdr_easiest'],
             config['DEFAULT']['fdr_hardest'])

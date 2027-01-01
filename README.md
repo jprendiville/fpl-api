@@ -1,3 +1,6 @@
+# Docker deployment
+See [API setup, verification and releases](DEPLOYMENT.md).
+
 # Branch status
 ## (main)
 
@@ -7,7 +10,7 @@
 [![Pull Request Tests](https://github.com/jprendiville/python-fpl/actions/workflows/pull-request-tests.yml/badge.svg?branch=develop)](https://github.com/jprendiville/python-fpl/actions/workflows/pull-request-tests.yml)
 
 # Installing
-pip install -r requirements.txt
+pip install -r fpl-app/requirements.txt
 
 # Configuring in IntelliJ
 Set the Project SDK

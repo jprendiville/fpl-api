@@ -6,7 +6,7 @@ from threading import Thread
 from django.core.exceptions import PermissionDenied
 from django.forms import model_to_dict
 from django.utils import timezone
-from django.db import IntegrityError
+from django.db import IntegrityError, connections
 from requests import ConnectTimeout, HTTPError, request
 
 from common.models.event import Event
@@ -64,8 +64,8 @@ def save_player_status(data):
             ("Unknown", True, "#808080")  # fallback for any unexpected code
         )
 
-        # Create or update the status row
-        PlayerStatus.objects.update_or_create(
+        # Preserve administrator customisations across refreshes.
+        PlayerStatus.objects.get_or_create(
             status=code,
             defaults={
                 "description": desc,
@@ -202,6 +202,8 @@ def save_multi_players(team, players, result_queue):
     except Exception as e:
         result_queue.put((team.name, e))
         logger.info("We tried %s times, but still got failed retrieval for players for %s", retry_attempts, team.name)
+    finally:
+        connections.close_all()
 
 
 def get_player_history(player):

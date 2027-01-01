@@ -2,11 +2,13 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 
+from fpl.permissions import MaintenancePermission
 from players.models import PlayerStatus
 from settings.api.v1.serializers import PlayerStatusSerializer
 
 
 class PlayerStatusSettingsView(APIView):
+    permission_classes = [MaintenancePermission]
     serializer_class = PlayerStatusSerializer
 
     def get(self, request):

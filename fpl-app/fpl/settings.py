@@ -11,7 +11,8 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 import os
 import sys
-from logging.handlers import TimedRotatingFileHandler
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 from pathlib import Path
 
 import django
@@ -20,9 +21,20 @@ from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load environment variables from the .env file
-dotenv_path = os.path.join(BASE_DIR, '.env')
-load_dotenv(dotenv_path)
+ENVIRONMENT = os.getenv("FPL_ENV", "development")
+if ENVIRONMENT not in ("development", "production"):
+    raise ImproperlyConfigured("FPL_ENV must be development or production")
+PRODUCTION = ENVIRONMENT == "production"
+if not PRODUCTION:
+    load_dotenv(BASE_DIR / ".env")
+
+
+def required(name):
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise ImproperlyConfigured(f"Set {name} in the runtime environment")
+    return value
+
 
 # Get the application version from environment variable
 APP_VERSION = os.getenv('APP_VERSION', 'Unknown version')
@@ -30,17 +42,18 @@ print(f"Starting application with Application version: {APP_VERSION}")
 print(f"Starting application with Python version: {sys.version}")
 print(f"Starting application with Django version: {django.get_version()}")
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/3.2/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-t=%1!2q4u)%xh-xxhao48@1rh@768g(*kj!u=is(qeesmq!s8s'
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = ['*']
-
+DEBUG = not PRODUCTION
+if PRODUCTION:
+    SECRET_KEY = required("DJANGO_SECRET_KEY")
+    if len(SECRET_KEY) < 50 or SECRET_KEY.startswith("django-insecure-"):
+        raise ImproperlyConfigured("Use a randomly generated DJANGO_SECRET_KEY of at least 50 characters")
+    ALLOWED_HOSTS = [h.strip() for h in required("DJANGO_ALLOWED_HOSTS").split(",") if h.strip()]
+    if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
+        raise ImproperlyConfigured("Specify explicit hosts in DJANGO_ALLOWED_HOSTS")
+    ALLOWED_HOSTS.append("127.0.0.1")  # internal readiness probe
+else:
+    SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or get_random_secret_key()
+    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]", "testserver"]
 
 # Application definition
 
@@ -76,7 +89,10 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-CORS_ALLOWED_ORIGINS = [
+if PRODUCTION:
+    MIDDLEWARE.insert(2, "whitenoise.middleware.WhiteNoiseMiddleware")
+
+CORS_ALLOWED_ORIGINS = [] if PRODUCTION else [
     "http://localhost:4200",
 ]
 
@@ -131,13 +147,16 @@ DATABASES = {
     }
 }
 
-# Override settings if running in GitHub Actions
-if os.getenv('GITHUB_ACTIONS'):
-    DATABASES['default']['USER'] = os.getenv('POSTGRES_USER', 'postgres')
-    DATABASES['default']['PASSWORD'] = os.getenv('POSTGRES_PASSWORD', 'password')
-    DATABASES['default']['HOST'] = os.getenv('POSTGRES_HOST', 'localhost')
-    DATABASES['default']['PORT'] = os.getenv('POSTGRES_PORT', '5432')
-    DATABASES['default']['NAME'] = os.getenv('POSTGRES_DB', 'postgres')
+# Docker and CI use standard PostgreSQL names. Local .env files may use lowercase.
+db = DATABASES["default"]
+for field, key in (("NAME", "POSTGRES_DB"), ("USER", "POSTGRES_USER"),
+                   ("PASSWORD", "POSTGRES_PASSWORD"), ("HOST", "POSTGRES_HOST"), ("PORT", "POSTGRES_PORT")):
+    if PRODUCTION and field != "PORT":
+        db[field] = required(key)
+    elif key in os.environ:
+        db[field] = os.environ[key]
+if PRODUCTION:
+    db["OPTIONS"]["connect_timeout"] = 5
 
 # Password validation
 # https://docs.djangoproject.com/en/3.2/ref/settings/#auth-password-validators
@@ -179,7 +198,8 @@ USE_L10N = True
 
 USE_TZ = True
 
-CSRF_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE = os.getenv("DJANGO_SECURE_COOKIES", "0") == "1"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.2/howto/static-files/
@@ -243,3 +263,7 @@ LOGGING = {
     #     }
     # }
 }
+
+if PRODUCTION or os.getenv("FPL_LOG_CONSOLE") == "1":
+    LOGGING["handlers"].pop("file")
+    LOGGING["loggers"][""]["handlers"] = ["console"]

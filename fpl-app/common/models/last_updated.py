@@ -17,3 +17,4 @@ class LastUpdated(models.Model):
     live_data = models.DateTimeField(null=True)
     fixture_data = models.DateTimeField(null=True)
     prediction_data = models.DateTimeField(null=True)
+    bootstrap_pending = models.BooleanField(default=False)

@@ -8,7 +8,8 @@ from django.db import IntegrityError, connections, transaction
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.parsers import JSONParser
-from rest_framework.permissions import AllowAny
+from fpl.permissions import MaintenancePermission
+from fpl.maintenance import maintenance_lock
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from drf_spectacular.utils import extend_schema
@@ -71,7 +72,11 @@ def perform(run):
 def execute(run):
     try:
         try:
-            status, message, details = perform(run)
+            with maintenance_lock() as acquired:
+                if acquired:
+                    status, message, details = perform(run)
+                else:
+                    status, message, details = "failed", "A data update is in progress. Try again later.", []
         except Exception:
             logger.exception("Admin action %s failed", run.pk)
             status, message, details = "failed", "Action failed. Check the API logs before retrying.", []
@@ -88,8 +93,7 @@ def expire_interrupted_runs():
 
 
 class AdminActionsView(APIView):
-    authentication_classes = []
-    permission_classes = [AllowAny]
+    permission_classes = [MaintenancePermission]
     parser_classes = [JSONParser]
 
     @extend_schema(responses={200: RunSerializer, 204: None})

@@ -11,9 +11,6 @@ import os
 
 from django.core.wsgi import get_wsgi_application
 
-from fpl.startup import startup
-
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'fpl.settings')
 
 application = get_wsgi_application()
-startup()

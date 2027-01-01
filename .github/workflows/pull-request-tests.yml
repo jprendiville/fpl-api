@@ -1,70 +1,49 @@
-name: Pull Request Tests
-
+name: API tests
 on:
+  workflow_call:
+  pull_request:
+    branches: [develop, main, 'release/**']
   push:
-    branches:
-      - develop  # Run tests on pull requests targeting the develop branch
-      - release/**  # Run tests on pull requests targeting the release branches
-      - main  # Run tests on pull requests targeting the main branch
+    branches: [develop, main, 'release/**']
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: ./fpl-app
-
+    timeout-minutes: 25
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
-
-      - name: Set up Python
-        uses: actions/setup-python@v2
+      - uses: actions/checkout@v6
+      - name: Configure disposable database
+        run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "DJANGO_SECRET_KEY=$(openssl rand -hex 48)" >> "$GITHUB_ENV"
+      - name: Build and verify migrations
+        run: |
+          docker compose build --build-arg APP_VERSION="${GITHUB_REF_NAME#v}" init
+          docker compose up -d --wait db
+          docker compose run --rm --no-deps init python manage.py migrate --noinput
+          docker compose run --rm --no-deps init python manage.py migrate --check
+          docker compose run --rm --no-deps init python manage.py makemigrations --check --dry-run
+      - name: Test against PostgreSQL
+        run: docker compose run --rm --no-deps -e FPL_ENV=development -e FPL_LOG_CONSOLE=1 init python manage.py test --noinput
+      - name: Smoke test Gunicorn before importing a season
+        run: |
+          docker compose up -d --no-deps api
+          curl -fsS --retry 15 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/health/live/
+          curl -fsS http://127.0.0.1:8000/fpl/static/admin/css/base.css >/dev/null
+          curl -fsS http://127.0.0.1:8000/api/docs/ >/dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/health/ready/)" = 503
+      - if: failure()
+        run: docker compose logs api
+      - if: always()
+        run: docker compose down -v
+      - if: github.ref_type == 'tag'
+        run: docker save fpl-api:local | gzip > api.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag'
         with:
-          python-version: '3.14'
-
-      - name: Copy .env to working directory
-        run: cp ../.env ./
-
-      - name: Load environment variables from .env
-        id: load_env_vars
-        run: |
-          echo "Loading environment variables from .env"
-          set -o allexport
-          source .env
-          set +o allexport
-          # Write environment variables to the GitHub environment file
-          echo "POSTGRES_USER=$postgres_user" >> $GITHUB_ENV
-          echo "POSTGRES_PASSWORD=$postgres_password" >> $GITHUB_ENV
-          echo "POSTGRES_DB=$postgres_db" >> $GITHUB_ENV
-          echo "DATABASE_URL=$database_url" >> $GITHUB_ENV
-          echo "DJANGO_SETTINGS_MODULE=$django_settings_module" >> $GITHUB_ENV
-          echo "TZ=$django_timezone" >> $GITHUB_ENV
-
-      - name: Start PostgreSQL service
-        run: |
-          docker run --name postgres -e POSTGRES_USER=$POSTGRES_USER -e POSTGRES_PASSWORD=$POSTGRES_PASSWORD -e POSTGRES_DB=$POSTGRES_DB -p 5432:5432 -d postgres:16
-          until pg_isready -h localhost -p 5432 -U $POSTGRES_USER; do
-            echo "Waiting for PostgreSQL to be ready..."
-            sleep 1
-          done
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-
-      - name: Run migrations
-        env:
-          DJANGO_SETTINGS_MODULE: ${{ env.DJANGO_SETTINGS_MODULE }}
-          DATABASE_URL: ${{ env.DATABASE_URL }}
-          TZ: ${{ env.TZ }}
-        run: python manage.py migrate
-
-      - name: Run tests
-        env:
-          DJANGO_SETTINGS_MODULE: ${{ env.DJANGO_SETTINGS_MODULE }}
-          DATABASE_URL: ${{ env.DATABASE_URL }}
-          TZ: ${{ env.TZ }}
-        run: python manage.py test
+          name: api-image
+          path: api.tar.gz
+          retention-days: 1

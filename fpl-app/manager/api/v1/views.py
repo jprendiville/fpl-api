@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from rest_framework import serializers, status
 from rest_framework.decorators import action
 
+from fpl.permissions import MaintenancePermission
 from common.api.v1.views import properties
 from common.models.event import Event
 from common.utils import get_current_gameweek, get_last_completed_gameweek
@@ -179,6 +180,7 @@ class ManagersViewSet(ViewSet):
 
 
 class ClassicLeagueReloadView(APIView):
+    permission_classes = [MaintenancePermission]
     """
     POST /api/v1/reload-league/<league_id>/
     Body: { "manager_id": 1162054 }
