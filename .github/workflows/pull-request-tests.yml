@@ -31,7 +31,7 @@ jobs:
       - name: Smoke test Gunicorn before importing a season
         run: |
           docker compose up -d --no-deps api
-          curl -fsS --retry 15 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/health/live/
+          curl -fsS --retry 15 --retry-delay 2 --retry-all-errors http://127.0.0.1:8000/health/live/
           curl -fsS http://127.0.0.1:8000/fpl/static/admin/css/base.css >/dev/null
           curl -fsS http://127.0.0.1:8000/api/docs/ >/dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/health/ready/)" = 503
